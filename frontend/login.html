@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>臺灣科技大學選課系統登入（模擬）</title>
+
+    <link rel="stylesheet" href="static/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="static/lib/fontawesome/css/all.css" />
+    <link rel="stylesheet" href="static/css/site.css" />
+    <link rel="stylesheet" href="static/css/login.min.css" />
+    <link rel="stylesheet" href="static/css/login.css" />
+</head>
+
+<body class="layout-root d-flex flex-column">
+    <main role="main" class="layout-body flex-grow-1">
+
+    <div class="wrapper login-page">
+
+        <header class="header d-flex align-items-start custom-header-gap">
+
+            <div class="left-panel d-flex flex-column align-items-center">
+
+                <div class="brand logo-top">
+                    <h1 class="login-title">臺灣科技大學選課系統<small>登入（模擬）</small></h1>
+                </div>
+
+                <div class="boxesNoticeFont login-offsetNoticeFont">
+                </div>
+
+                <div class="boxes login-offset">
+                    <div class="loginbox">
+
+                        <!-- 送到後端 POST /login（backend/app.py），用 Username / Password 這兩個名稱接收 -->
+                        <form method="POST" id="loginForm" action="/login">
+
+                            <!-- 登入失敗時顯示（後端導回 login.html?error=...） -->
+                            <div id="loginError" class="login-error" hidden></div>
+
+                            <div class="login">
+                                <p>帳號 Username</p>
+                                <label>
+                                    <input type="text" autocomplete="username" class="inputbox"
+                                           id="Username" name="Username" placeholder="請輸入帳號" required maxlength="100">
+                                    <span class="input-eng-translation left-5word">Please enter your username</span>
+                                </label>
+                            </div>
+
+                            <div class="login">
+                                <p>密碼 Password</p>
+                                <label class="password-wrapper">
+                                    <input type="password" autocomplete="current-password" class="inputbox"
+                                           id="Password" name="Password" placeholder="請輸入密碼" required maxlength="100">
+                                    <span class="input-eng-translation left-5word">Please enter your password</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" id="loginButton">登入login</button>
+                        </form>
+
+                        <!-- demo 用：選一個測試帳號自動填入（帳號來自 database/seed.py，密碼都是 1234） -->
+                        <div class="demo-accounts">
+                            <p>測試帳號 Demo accounts（選擇後自動填入，密碼皆為 1234）</p>
+                            <select id="demoAccount" class="form-select form-select-sm">
+                                <option value="">— 請選擇 —</option>
+                                <optgroup label="學生（三個系、一到四年級、甲乙班）">
+                                    <option value="B11502003">B11502003　電子一甲03（電子・一年級・甲班）</option>
+                                    <option value="B11415102">B11415102　資工二乙02（資工・二年級・乙班）</option>
+                                    <option value="B11304012">B11304012　材料三甲12（材料・三年級・甲班）</option>
+                                    <option value="B11215003">B11215003　資工四甲03（資工・四年級・甲班，可 demo 超過 18 學分）</option>
+                                </optgroup>
+                                <optgroup label="教師">
+                                    <option value="teacher2">teacher2　吳添勝（資工・Python程式設計，5 人）</option>
+                                    <option value="teacher15">teacher15　葉秉慧（電子・物理(上) 010 班，7 人）</option>
+                                    <option value="teacher35">teacher35　徐秀蘭（材料・醫療器材概論，7 人）</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+    </div>
+
+    </main>
+
+    <script>
+        // 有輸入時隱藏英文提示（原本由 Vue 處理）
+        document.querySelectorAll('.loginbox input').forEach(function (input) {
+            var hint = input.parentElement.querySelector('.input-eng-translation');
+            function update() { hint.style.display = input.value ? 'none' : ''; }
+            input.addEventListener('input', update);
+            update();
+        });
+
+        // 選擇測試帳號 → 填入帳號和密碼 1234
+        document.getElementById('demoAccount').addEventListener('change', function () {
+            var username = document.getElementById('Username');
+            var password = document.getElementById('Password');
+            username.value = this.value;
+            password.value = this.value ? '1234' : '';
+            // 觸發 input 事件，讓上面的英文提示跟著隱藏
+            [username, password].forEach(function (input) {
+                input.dispatchEvent(new Event('input'));
+            });
+        });
+
+        // 登入失敗訊息（網址 ?error=unauthenticated 之類）
+        var ERRORS = {
+            unauthenticated: '帳號或密碼錯誤 Incorrect username or password',
+            invalid_input: '請輸入帳號和密碼 Username and password are required',
+            internal_error: '系統暫時無法登入，請稍後再試 Please try again later'
+        };
+        var error = new URLSearchParams(location.search).get('error');
+        if (error) {
+            var box = document.getElementById('loginError');
+            box.textContent = ERRORS[error] || ERRORS.internal_error;
+            box.hidden = false;
+        }
+    </script>
+</body>
+</html>
